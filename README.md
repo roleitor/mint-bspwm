@@ -72,18 +72,49 @@ manager. Mantén Cinnamon disponible como alternativa.
 
 ## Teclas principales
 
+Todos los atajos usan la tecla **Super** (Windows/Command).
+
+### Aplicaciones
+
 | Atajo | Acción |
 |---|---|
-| `Super + Enter` | Abrir Kitty |
-| `Super + d` | Abrir Rofi |
+| `Super + Enter` | Abrir Kitty (terminal) |
+| `Super + d` | Abrir Rofi (lanzador de aplicaciones) |
+| `Super + e` | Abrir Thunar (archivos) |
+| `Super + Escape` | Menú de energía ( apagar / reiniciar / salir ) |
+
+### Escritorios
+
+| Atajo | Acción |
+|---|---|
+| `Super + 1..9` | Cambiar al escritorio |
+| `Super + Shift + 1..9` | Mover la ventana enfocada a ese escritorio |
+
+> Con dos monitores los escritorios están repartidos: **HDMI-1** tiene los
+> escritorios 1-5 y **DP-3** los 6-9 (ver `desktop/bspwm/bspwmrc`). Al cambiar
+> a un escritorio del otro monitor, el foco salta a esa pantalla.
+
+### Ventanas
+
+| Atajo | Acción |
+|---|---|
 | `Super + q` | Cerrar ventana enfocada |
-| `Super + Shift + r` | Reiniciar BSPWM |
-| `Super + Alt + r` | Recargar sxhkd |
-| `Super + 1..9` | Cambiar escritorio |
-| `Super + Shift + 1..9` | Mover ventana a escritorio |
-| `Super + f` | Alternar fullscreen |
-| `Super + Space` | Alternar flotante |
-| `Super + Escape` | Menú de energía |
+| `Super + Flechas` | Enfocar ventana en esa dirección |
+| `Super + Shift + Flechas` | Intercambiar ventana en esa dirección |
+| `Super + f` | Alternar pantalla completa |
+| `Super + Space` | Alternar ventana flotante |
+| `Super + Shift + Space` | Forzar ventana a mosaico (tile) |
+| `Super + ,` / `Super + .` | Ciclar entre ventanas (anterior / siguiente) |
+
+### Sistema
+
+| Atajo | Acción |
+|---|---|
+| `Super + Shift + r` | Reiniciar BSPWM (recarga `bspwmrc`) |
+| `Super + Alt + r` | Recargar configuración de sxhkd |
+
+Para añadir o cambiar atajos edita `desktop/sxhkd/sxhkdrc` y recarga con
+`Super + Alt + r`.
 
 ## Shell
 
