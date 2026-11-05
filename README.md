@@ -97,6 +97,43 @@ chsh -s "$(command -v zsh)"
 
 Cierra sesión y vuelve a entrar para aplicar el cambio.
 
+### Usuarios de dominio (LDAP/SSSD)
+
+En equipos con usuario de dominio (p. ej. SSSD), la cuenta no existe en
+`/etc/passwd` local y `chsh` falla con
+`user '...' does not exist in /etc/passwd`. El shell está gestionado
+centralmente y no debe modificarse.
+
+Workaround aplicado en el equipo de referencia: cualquier bash interactivo
+ejecuta `exec /usr/bin/zsh` al final de `~/.bashrc`, de modo que todas las
+terminales abren zsh sin tocar el shell del sistema:
+
+```bash
+if [[ -z "${ZSH_VERSION:-}" && -z "${BASH_EXEC_ZSH:-}" ]]; then
+  export BASH_EXEC_ZSH=1
+  exec /usr/bin/zsh
+fi
+```
+
+- `BASH_EXEC_ZSH` evita bucles de execución; las terminales nuevas reciben un
+  entorno limpio y vuelven a entrar en zsh.
+- Para abrir bash real cuando se necesite:
+  `env -u BASH_EXEC_ZSH bash`.
+- Kitty además declara `shell /usr/bin/zsh` en `kitty.conf`, por lo que abre
+  zsh directamente sin pasar por bash.
+- `~/.bashrc` es un archivo local y no está enlazado a este repositorio.
+
+### Powerlevel10k y herramientas CLI
+
+- `shell/zsh/.p10k.zsh` contiene la configuración del prompt (modo
+  `nerdfont-complete`). Está enlazado como `~/.p10k.zsh`. Para rehacerlo:
+  `p10k configure`.
+- `.zshrc` activa el *instant prompt* de p10k (debe ir antes de
+  `oh-my-zsh.sh`) e historial compartido de 50 000 entradas entre terminales.
+- Las herramientas `eza`, `bat`/`batcat`, `fd`, `rg`, `zoxide` y `fzf` pueden
+  instalarse sin sudo en `~/.local/bin` desde los releases oficiales de GitHub
+  (versiones estables publicadas hace más de 7 días).
+
 ## Módulos
 
 - `desktop`: BSPWM, sxhkd, Polybar, Rofi, Picom, Dunst, Kitty, Thunar.
