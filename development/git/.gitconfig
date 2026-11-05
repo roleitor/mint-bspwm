@@ -1,0 +1,12 @@
+[init]
+    defaultBranch = main
+[pull]
+    rebase = false
+[core]
+    editor = nvim
+[diff]
+    colorMoved = zebra
+[alias]
+    st = status -sb
+    lg = log --oneline --graph --decorate --all
+    last = log -1 HEAD --stat

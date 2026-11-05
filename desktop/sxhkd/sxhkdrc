@@ -1,0 +1,46 @@
+# Applications
+super + Return
+    kitty
+
+super + d
+    rofi -show drun
+
+super + e
+    thunar
+
+super + Escape
+    ~/.config/rofi/scripts/power-menu.sh
+
+# BSPWM
+super + {1-9}
+    bspc desktop -f '^{1-9}'
+
+super + shift + {1-9}
+    bspc node -d '^{1-9}'
+
+super + q
+    bspc node -c
+
+super + {Left,Down,Up,Right}
+    bspc node -f {west,south,north,east}
+
+super + shift + {Left,Down,Up,Right}
+    bspc node -s {west,south,north,east}
+
+super + f
+    bspc node -t fullscreen
+
+super + space
+    bspc node -t '~floating'
+
+super + shift + space
+    bspc node -t '~tiled'
+
+super + {comma,period}
+    bspc node -B {backward,forward}
+
+super + shift + r
+    bspc wm -r
+
+super + alt + r
+    pkill -USR1 -x sxhkd
