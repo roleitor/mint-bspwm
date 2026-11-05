@@ -6,6 +6,11 @@ export FZF_DEFAULT_OPTS="--height 40% --layout=reverse --border --color=bg+:#313
 
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="powerlevel10k/powerlevel10k"
+
+# Historial amplio y compartido entre terminales
+HISTSIZE=50000
+SAVEHIST=50000
+setopt SHARE_HISTORY INC_APPEND_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
 plugins=(
   git
   docker
@@ -18,6 +23,11 @@ plugins=(
   zsh-autosuggestions
   zsh-syntax-highlighting
 )
+
+# Powerlevel10k instant prompt (debe ir antes de Oh My Zsh)
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
 
 [[ -f "$ZSH/oh-my-zsh.sh" ]] && source "$ZSH/oh-my-zsh.sh"
 
