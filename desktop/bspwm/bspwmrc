@@ -3,6 +3,8 @@
 pgrep -x sxhkd >/dev/null || sxhkd &
 pgrep -x picom >/dev/null || picom --config "$HOME/.config/picom/picom.conf" &
 pgrep -x dunst >/dev/null || dunst &
+# stalonetray: iconos de apps en segundo plano (polybar no tiene soporte tray)
+command -v stalonetray >/dev/null && { pgrep -x stalonetray >/dev/null || stalonetray --dock bottom --background "#1e1e2e" --foreground "#cdd6f4" & }
 "$HOME/.config/polybar/launch.sh" &
 
 bspc monitor HDMI-1 -d 1 2 3 4 5

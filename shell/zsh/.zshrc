@@ -64,3 +64,4 @@ alias mvnp='mvn clean package'
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
 # fzf
 command -v fzf >/dev/null && source <(fzf --zsh 2>/dev/null || true)
+export PATH="$HOME/.opencode/bin:$PATH"
