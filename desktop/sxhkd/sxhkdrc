@@ -44,3 +44,6 @@ super + shift + r
 
 super + alt + r
     pkill -USR1 -x sxhkd
+
+super + shift + p
+    ~/.local/bin/optimize toggle-bg

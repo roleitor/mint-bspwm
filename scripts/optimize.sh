@@ -71,9 +71,7 @@ _pause_or_resume() {
   local sig="$1"; shift
   local pat
   for pat in "${PAUSE_APPS[@]}"; do
-    if pgrep -f "$pat" >/dev/null; then
-      pkill -"$sig" -f "$pat" && echo "  ${sig} → $pat"
-    fi
+    _sigall "$sig" "$pat" && echo "  ${sig} → $pat"
   done
 }
 
@@ -84,6 +82,29 @@ cmd_pause_bg() {
 }
 
 cmd_resume_bg() { _pause_or_resume CONT; }
+
+# ¿Alguna app de PAUSE_APPS está detenida (estado T)?
+_any_paused() {
+  local pat p s
+  for pat in "${PAUSE_APPS[@]}"; do
+    while read -r p; do
+      s=$(<"/proc/$p/stat" 2>/dev/null) || continue
+      s=${s##*) }
+      [[ ${s%% *} == T* ]] && return 0
+    done < <(pgrep -f "$pat")
+  done
+  return 1
+}
+
+cmd_toggle_bg() {
+  if _any_paused; then
+    cmd_resume_bg
+    command -v dunstify >/dev/null && dunstify -u low "optimize: apps reanudadas" 2>/dev/null &
+  else
+    cmd_pause_bg
+    command -v dunstify >/dev/null && dunstify -u low "optimize: apps pausadas" 2>/dev/null &
+  fi
+}
 
 cmd_lowprio() {
   [[ $# -ge 1 ]] || die "uso: optimize lowprio <patron>"
@@ -119,6 +140,7 @@ case "${1:-status}" in
   resume)      shift; cmd_resume "$@" ;;
   pause-bg)    cmd_pause_bg ;;
   resume-bg)   cmd_resume_bg ;;
+  toggle-bg)   cmd_toggle_bg ;;
   lowprio)     shift; cmd_lowprio "$@" ;;
   docker)      shift; cmd_docker "$@" ;;
   firefox)     cmd_firefox ;;
