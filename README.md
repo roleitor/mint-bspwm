@@ -165,6 +165,68 @@ fi
   instalarse sin sudo en `~/.local/bin` desde los releases oficiales de GitHub
   (versiones estables publicadas hace más de 7 días).
 
+## Optimización de recursos
+
+Aplicado en el equipo de referencia (i7-8700, 16 GB RAM, HDD SMR):
+
+### Swap y protección contra bloqueos
+
+- **earlyoom** (`sudo apt install earlyoom`): demonio que vigila RAM/swap y
+  termina al proceso más pesado antes de que el sistema se congele. Activo por
+  defecto con `EARLYOOM_ARGS="-r 3600"` en `/etc/default/earlyoom`.
+- **zram-tools** (`sudo apt install zram-tools`): swap comprimido en RAM.
+  Configuración recomendada en `/etc/default/zramswap`:
+
+  ```bash
+  ALGO=zstd
+  PERCENT=50
+  PRIORITY=100
+  ```
+
+  Luego `sudo systemctl restart zramswap`. La prioridad 100 hace que el kernel
+  use zram antes que el swap en disco. No requiere reinicio.
+- **swappiness** (opcional): con zram se puede ser más agresivo:
+
+  ```bash
+  echo "vm.swappiness=80" | sudo tee /etc/sysctl.d/99-swappiness.conf
+  sudo sysctl --system
+  ```
+
+### Script `optimize`
+
+`scripts/optimize.sh` está enlazado como `~/.local/bin/optimize`:
+
+| Comando | Acción |
+|---|---|
+| `optimize status` | RAM, swap y top procesos |
+| `optimize firefox` | Consumo real de memoria de Firefox |
+| `optimize pause <patron>` / `resume` | Congela/reanuda procesos (SIGSTOP/SIGCONT) |
+| `optimize pause-bg` / `resume-bg` | Ídem para las apps de `PAUSE_APPS` |
+| `optimize toggle-bg` | Alterna pause/resume automáticamente |
+| `optimize lowprio <patron>` | Baja prioridad de CPU (renice +10) |
+| `optimize docker [--prune]` | Estado de Docker y limpieza de build cache |
+
+- La lista `PAUSE_APPS` se edita al inicio del script.
+- Atajo integrado: **`Super + Shift + P`** alterna pause/resume con
+  notificación de dunst (ver `desktop/sxhkd/sxhkdrc`).
+- Pausar libera CPU, no RAM; la RAM solo se recupera cerrando apps.
+- El script excluye shells/wrappers para no autobloquearse.
+
+### Firefox
+
+`user.js` en el perfil activo (`~/.mozilla/firefox/*default-release/user.js`)
+limita procesos de contenido, caché de sesión e historial por pestaña, y
+deshabilita prelaunch de procesos. Se aplica al reiniciar Firefox. La extensión
+**Auto Tab Discard** ya instalada apoya descargando pestañas inactivas.
+
+### Pendientes conocidos
+
+- `/etc/docker/daemon.json` apunta `data-root` al home de otro usuario
+  (`/home/<otro>/docker`), lo que impide `docker system df`/`builder prune`.
+  Requiere corrección con sudo o validación con TI.
+- El swap de disco (~6.9 GB en uso) no se mueve solo; para recuperarlo cuando
+  haya RAM libre: `sudo swapoff -a && sudo swapon -a` (tarda en HDD).
+
 ## Módulos
 
 - `desktop`: BSPWM, sxhkd, Polybar, Rofi, Picom, Dunst, Kitty, Thunar.
