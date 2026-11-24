@@ -1,0 +1,36 @@
+#!/usr/bin/env zsh
+# =============================================================================
+# Shared Environment Profile — sourced by both zsh and bash
+# =============================================================================
+
+# --- Editor & Terminal -------------------------------------------------------
+export EDITOR="nvim"
+export VISUAL="$EDITOR"
+export TERMINAL="kitty"
+export BROWSER="${BROWSER:-firefox}"
+export FILEMANAGER="${FILEMANAGER:-thunar}"
+
+# --- XDG Base Directories ----------------------------------------------------
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+
+# --- PATH --------------------------------------------------------------------
+export PATH="$HOME/.local/bin:$PATH"
+
+# --- FZF: Catppuccin Mocha Colors -------------------------------------------
+export FZF_DEFAULT_OPTS="--height 40% --layout=reverse --border \
+  --color=bg+:#313244,bg:#1e1e2e,spinner:#f5e0dc,hl:#f38ba8 \
+  --color=fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc \
+  --color=marker:#a6e3a1,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8"
+
+# --- Pager -------------------------------------------------------------------
+export PAGER="less"
+export LESS="-R -F -X"
+
+# --- Locale ------------------------------------------------------------------
+export LANG="en_US.UTF-8"
+export LC_ALL="en_US.UTF-8"
+
+# =============================================================================

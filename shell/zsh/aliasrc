@@ -1,0 +1,104 @@
+#!/usr/bin/env zsh
+# =============================================================================
+# Aggressive Aliases — LARBS style: short verbs for common operations
+# =============================================================================
+
+# --- Core: neovim as default editor -----------------------------------------
+[ -x "$(command -v nvim)" ] && alias vim="nvim" vimdiff="nvim -d"
+
+# --- Verbose & Safe Defaults -------------------------------------------------
+alias cp="cp -iv"
+alias mv="mv -iv"
+alias rm="rm -vI"
+alias bc="bc -ql"
+alias rsync="rsync -vrPlu"
+alias mkd="mkdir -pv"
+
+# --- Colorized Output --------------------------------------------------------
+alias ls="eza --icons --group-directories-first 2>/dev/null || command ls -hN --color=auto --group-directories-first"
+alias ll="eza -lah --icons --group-directories-first 2>/dev/null || command ls -lah --color=auto --group-directories-first"
+alias la="eza -a --icons --group-directories-first 2>/dev/null || command ls -A --color=auto --group-directories-first"
+alias lt="eza -T --icons --group-directories-first 2>/dev/null || command ls"
+alias grep="grep --color=auto"
+alias diff="diff --color=auto"
+alias ip="ip -color=auto"
+alias cat="batcat --paging=never 2>/dev/null || bat --paging=never 2>/dev/null || command cat"
+
+# --- Short Verbs -------------------------------------------------------------
+alias e="$EDITOR"
+alias v="$EDITOR"
+alias g="git"
+alias gst="git status -sb"
+alias gl="git log --oneline --graph --decorate -15"
+alias gco="git checkout"
+alias gcob="git checkout -b"
+alias ga="git add"
+alias gc="git commit"
+alias gp="git push"
+alias glp="git pull"
+alias lg="lazygit"
+
+# --- Docker ------------------------------------------------------------------
+alias dps="docker ps"
+alias dpsa="docker ps -a"
+alias dcu="docker compose up -d"
+alias dcd="docker compose down"
+alias dcr="docker compose restart"
+alias dcl="docker compose logs -f"
+
+# --- Kubernetes --------------------------------------------------------------
+alias k="kubectl"
+alias kns="kubectl config set-context --current --namespace"
+alias kctx="kubectl config set-context --current --cluster"
+alias kpo="kubectl get pods"
+alias ksvc="kubectl get svc"
+
+# --- System ------------------------------------------------------------------
+alias sdn="shutdown -h now"
+alias rb="reboot"
+alias ports="ss -tulanp"
+alias vp="sudo $EDITOR /etc/hosts"
+alias df="df -h"
+alias du="du -h"
+alias free="free -h"
+alias psg="ps aux | grep -v grep | grep -i"
+
+# --- Navigation --------------------------------------------------------------
+alias ..="cd .."
+alias ...="cd ../.."
+alias ....="cd ../../.."
+alias ~="cd ~"
+alias -- -="cd -"
+
+# --- Zoxide / FZF ------------------------------------------------------------
+alias z="zoxide"
+alias zi="zoxide query -i"
+alias fzf="fzf --height 40% --layout=reverse --border"
+
+# --- Package Management (APT) ------------------------------------------------
+alias aptup="sudo apt update && sudo apt upgrade"
+alias aptin="sudo apt install"
+alias aptr="sudo apt remove"
+alias apts="apt search"
+
+# --- Misc --------------------------------------------------------------------
+alias h="history 1"
+alias j="jobs -l"
+alias path='echo -e ${PATH//:/\\n}'
+alias now='date +"%T"'
+alias nowdate='date +"%d-%m-%Y"'
+
+# --- Quick Edit Configs ------------------------------------------------------
+alias ezsh="$EDITOR ~/.zshrc"
+alias ekitty="$EDITOR ~/.config/kitty/kitty.conf"
+alias ebspwm="$EDITOR ~/.config/bspwm/bspwmrc"
+alias esxhkd="$EDITOR ~/.config/sxhkd/sxhkdrc"
+alias epolybar="$EDITOR ~/.config/polybar/config.ini"
+alias erofi="$EDITOR ~/.config/rofi/config.rasi"
+alias epicom="$EDITOR ~/.config/picom/picom.conf"
+
+# --- Reload Shell ------------------------------------------------------------
+alias reload="exec zsh"
+alias src="source ~/.zshrc"
+
+# =============================================================================
