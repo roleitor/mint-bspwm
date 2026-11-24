@@ -1,0 +1,104 @@
+#!/bin/sh
+# =============================================================================
+# MonitorSetup — Auto-detect connected monitors and distribute desktops
+# =============================================================================
+
+set -eu
+
+# Nerd Font desktop icons (10 desktops total)
+DESKTOPS_ICONS_1='1 '
+DESKTOPS_ICONS_2='2 '
+DESKTOPS_ICONS_3='3 '
+DESKTOPS_ICONS_4='4 '
+DESKTOPS_ICONS_5='5 '
+DESKTOPS_ICONS_6='6 '
+DESKTOPS_ICONS_7='7 '
+DESKTOPS_ICONS_8='8 '
+DESKTOPS_ICONS_9='9 '
+DESKTOPS_ICONS_10='10 '
+
+# Detect connected monitors via xrandr
+detect_monitors_xrandr() {
+    xrandr --query 2>/dev/null | awk '/ connected/ {print $1}'
+}
+
+# Fallback: detect via bspc
+detect_monitors_bspc() {
+    bspc query -M --names 2>/dev/null
+}
+
+# Write sysvars for polybar
+write_sysvars() {
+    primary_monitor="$1"
+    monitor_count="$2"
+    sysvars_file="${HOME}/.config/bspwm/sysvars"
+    mkdir -p "$(dirname "$sysvars_file")"
+    {
+        echo "PRIMARY_MONITOR=$primary_monitor"
+        echo "MONITOR_COUNT=$monitor_count"
+    } > "$sysvars_file"
+}
+
+# Main
+main() {
+    # Get connected monitors
+    monitors="$(detect_monitors_xrandr)"
+    if [ -z "$monitors" ]; then
+        monitors="$(detect_monitors_bspc)"
+    fi
+
+    if [ -z "$monitors" ]; then
+        echo "MonitorSetup: No monitors detected, using fallback" >&2
+        bspc monitor -d "$DESKTOPS_ICONS_1" "$DESKTOPS_ICONS_2" "$DESKTOPS_ICONS_3" "$DESKTOPS_ICONS_4" "$DESKTOPS_ICONS_5"
+        write_sysvars "default" 1
+        return 0
+    fi
+
+    # Count monitors and get primary
+    monitor_count=0
+    primary_monitor=""
+    for m in $monitors; do
+        monitor_count=$((monitor_count + 1))
+        if [ -z "$primary_monitor" ]; then
+            primary_monitor="$m"
+        fi
+    done
+
+    # Export for polybar
+    write_sysvars "$primary_monitor" "$monitor_count"
+
+    # Distribute desktops: 5 per monitor using array indexing
+    i=0
+    for monitor in $monitors; do
+        start=$((i * 5))
+        case $start in
+            0)
+                bspc monitor "$monitor" -d \
+                    "$DESKTOPS_ICONS_1" "$DESKTOPS_ICONS_2" "$DESKTOPS_ICONS_3" \
+                    "$DESKTOPS_ICONS_4" "$DESKTOPS_ICONS_5"
+                ;;
+            5)
+                bspc monitor "$monitor" -d \
+                    "$DESKTOPS_ICONS_6" "$DESKTOPS_ICONS_7" "$DESKTOPS_ICONS_8" \
+                    "$DESKTOPS_ICONS_9" "$DESKTOPS_ICONS_10"
+                ;;
+            10)
+                # Third monitor gets first 5 again (wrap)
+                bspc monitor "$monitor" -d \
+                    "$DESKTOPS_ICONS_1" "$DESKTOPS_ICONS_2" "$DESKTOPS_ICONS_3" \
+                    "$DESKTOPS_ICONS_4" "$DESKTOPS_ICONS_5"
+                ;;
+            *)
+                # Fallback
+                bspc monitor "$monitor" -d \
+                    "$DESKTOPS_ICONS_1" "$DESKTOPS_ICONS_2" "$DESKTOPS_ICONS_3" \
+                    "$DESKTOPS_ICONS_4" "$DESKTOPS_ICONS_5"
+                ;;
+        esac
+        i=$((i + 1))
+    done
+}
+
+main "$@"
+
+# =============================================================================
