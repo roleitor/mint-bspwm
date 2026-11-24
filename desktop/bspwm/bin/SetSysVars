@@ -1,0 +1,32 @@
+#!/bin/sh
+# =============================================================================
+# SetSysVars — Export system variables for polybar and other tools
+# =============================================================================
+
+set -eu
+
+SYS_VARS_FILE="${HOME}/.config/bspwm/sysvars"
+mkdir -p "$(dirname "$SYS_VARS_FILE")"
+
+# Detect default network interface
+NET_INTERFACE=$(ip -o route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev") {print $(i+1); exit}}')
+[ -z "$NET_INTERFACE" ] && NET_INTERFACE="lo"
+
+# Get primary monitor (from MonitorSetup sysvars or bspc)
+if [ -r "$SYS_VARS_FILE" ]; then
+    PRIMARY_MONITOR=$(grep '^PRIMARY_MONITOR=' "$SYS_VARS_FILE" | cut -d= -f2)
+    MONITOR_COUNT=$(grep '^MONITOR_COUNT=' "$SYS_VARS_FILE" | cut -d= -f2)
+fi
+
+[ -z "$PRIMARY_MONITOR" ] && PRIMARY_MONITOR=$(bspc query -M --names 2>/dev/null | head -1)
+[ -z "$PRIMARY_MONITOR" ] && PRIMARY_MONITOR="default"
+[ -z "$MONITOR_COUNT" ] && MONITOR_COUNT=1
+
+# Write sysvars file
+{
+    echo "NET_INTERFACE=$NET_INTERFACE"
+    echo "PRIMARY_MONITOR=$PRIMARY_MONITOR"
+    echo "MONITOR_COUNT=$MONITOR_COUNT"
+} > "$SYS_VARS_FILE"
+
+# =============================================================================

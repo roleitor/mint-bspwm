@@ -1,16 +1,34 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-NET_INTERFACE="$(ip -o route get 1.1.1.1 2>/dev/null | awk '{for (i=1;i<=NF;i++) if ($i=="dev") {print $(i+1); exit}}')"
-export NET_INTERFACE="${NET_INTERFACE:-lo}"
+
+# Source system variables (set by SetSysVars)
+SYS_VARS_FILE="${HOME}/.config/bspwm/sysvars"
+if [ -r "$SYS_VARS_FILE" ]; then
+    # shellcheck source=/dev/null
+    . "$SYS_VARS_FILE"
+fi
+
+# Fallback if sysvars not set
+if [ -z "${NET_INTERFACE:-}" ]; then
+    NET_INTERFACE=$(ip -o route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev") {print $(i+1); exit}}')
+fi
+NET_INTERFACE="${NET_INTERFACE:-lo}"
+
+export NET_INTERFACE
+export PRIMARY_MONITOR="${PRIMARY_MONITOR:-}"
+export MONITOR_COUNT="${MONITOR_COUNT:-1}"
+
 killall -q polybar 2>/dev/null || true
 while pgrep -u "$UID" -x polybar >/dev/null; do sleep 0.2; done
 
 # Start one bar on each connected X11 monitor.
 mapfile -t MONITORS < <(polybar --list-monitors | cut -d: -f1)
 if ((${#MONITORS[@]} == 0)); then
-  polybar main &
+    polybar main &
 else
-  for monitor in "${MONITORS[@]}"; do
-    MONITOR="$monitor" polybar main &
-  done
+    for monitor in "${MONITORS[@]}"; do
+        MONITOR="$monitor" polybar main &
+    done
 fi
+
+# =============================================================================
