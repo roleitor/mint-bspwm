@@ -9,10 +9,10 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-# --- Basic Options -----------------------------------------------------------
+# --- Basic Options (no output) ----------------------------------------------
 setopt autocd              # cd by typing directory name
 setopt interactive_comments # allow comments in interactive shell
-stty stop undef 2>/dev/null # disable Ctrl+S freeze
+stty stop undef 2>/dev/null # disable Ctrl+S freeze (suppress output)
 
 # --- History -----------------------------------------------------------------
 HISTFILE="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/history"
@@ -26,7 +26,7 @@ setopt HIST_REDUCE_BLANKS
 setopt HIST_VERIFY
 setopt EXTENDED_HISTORY
 
-# --- Completion System (Fast: cache + compile) ------------------------------
+# --- Completion System (Fast: cache + compile, no output) -------------------
 autoload -Uz compinit
 _zcompdump="${ZSH_COMPDUMP:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump}"
 
@@ -35,10 +35,10 @@ _zcompdump="${ZSH_COMPDUMP:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump}"
 
 # Recompile if dump is older than 24h or missing .zwc
 if [[ -n "$_zcompdump"(#qN.mh+24) || ! -f "${_zcompdump}.zwc" || "$_zcompdump" -nt "${_zcompdump}.zwc" ]]; then
-  compinit
-  zcompile "$_zcompdump"
+  compinit -d "$_zcompdump"
+  zcompile -M "$_zcompdump" >/dev/null 2>&1
 else
-  compinit -C
+  compinit -C -d "$_zcompdump"
 fi
 
 # Completion styling
@@ -49,8 +49,7 @@ zstyle ':completion:*:descriptions' format '%F{#cba6f7}%d%f'
 zstyle ':completion:*:corrections' format '%F{#a6e3a1}%d (errors: %e)%f'
 zstyle ':completion:*:default' list-colors '${(s.:.)LS_COLORS}'
 
-# --- Load Modular Config Files ----------------------------------------------
-# Order matters: profile → aliasrc → functions → keybindings
+# --- Load Modular Config Files (no output) ----------------------------------
 source "$HOME/.config/zsh/profile"
 source "$HOME/.config/zsh/aliasrc"
 source "$HOME/.config/zsh/functions.zsh"
@@ -79,20 +78,15 @@ plugins=(
 [[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh
 
 # --- fzf-tab (MUST be after compinit, before syntax highlighting) -----------
-# Provides fuzzy completion with previews
 if command -v fzf >/dev/null 2>&1; then
   source <(fzf --zsh 2>/dev/null)
-  # fzf-tab plugin (install via: git clone https://github.com/Aloxaf/fzf-tab ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/fzf-tab)
+  # fzf-tab plugin
   if [[ -f "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/fzf-tab/fzf-tab.plugin.zsh" ]]; then
     source "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/fzf-tab/fzf-tab.plugin.zsh"
   fi
 fi
 
-# --- zsh-autosuggestions (already installed by install.sh) -------------------
-# Loaded via OMZ plugin above
-
 # --- Fast Syntax Highlighting (replace slow zsh-syntax-highlighting) ---------
-# Install: git clone https://github.com/zdharma-continuum/fast-syntax-highlighting ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/fast-syntax-highlighting
 if [[ -f "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh" ]]; then
   source "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
 elif [[ -f /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh ]]; then
@@ -103,13 +97,11 @@ else
 fi
 
 # --- zsh-history-substring-search (bindings in keybindings.zsh) -------------
-# Install: git clone https://github.com/zsh-users/zsh-history-substring-search ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-history-substring-search
 if [[ -f "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh" ]]; then
   source "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh"
 fi
 
 # --- SDKMAN (Lazy Load) -----------------------------------------------------
-# Defer until first use: `sdk` command
 sdk() {
   unfunction sdk
   export SDKMAN_DIR="$HOME/.sdkman"
@@ -118,7 +110,6 @@ sdk() {
 }
 
 # --- NVM (Lazy Load) ---------------------------------------------------------
-# Defer until first use: `nvm`, `node`, `npm`, `npx`
 nvm() {
   unfunction nvm node npm npx
   export NVM_DIR="$HOME/.nvm"
@@ -132,5 +123,8 @@ npx() { nvm use default >/dev/null 2>&1; npx "$@"; }
 
 # --- zoxide (Fast directory jumping) ----------------------------------------
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+
+# --- direnv (Project env) ----------------------------------------------------
+command -v direnv >/dev/null && eval "$(direnv hook zsh)"
 
 # =============================================================================

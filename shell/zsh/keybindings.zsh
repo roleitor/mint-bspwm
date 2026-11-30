@@ -10,21 +10,23 @@ export KEYTIMEOUT=1
 # Cursor shape per mode (beam for insert, block for normal)
 function zle-keymap-select() {
     case $KEYMAP in
-        vicmd) echo -ne '\e[1 q';;      # block cursor
-        viins|main) echo -ne '\e[5 q';; # beam cursor
+        vicmd) printf '\e[1 q';;      # block cursor
+        viins|main) printf '\e[5 q';; # beam cursor
     esac
 }
 zle -N zle-keymap-select
 
 function zle-line-init() {
     zle -K viins
-    echo -ne '\e[5 q'
+    printf '\e[5 q'
 }
 zle -N zle-line-init
 
-# Ensure beam cursor on startup and before each prompt
-echo -ne '\e[5 q'
-preexec() { echo -ne '\e[5 q' }
+# Cursor initialization - runs after instant prompt via precmd
+_zsh_cursor_init() {
+    printf '\e[5 q'
+}
+precmd_functions+=(_zsh_cursor_init)
 
 # --- Vi keys in completion menu ---------------------------------------------
 zmodload zsh/complist
