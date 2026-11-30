@@ -1,25 +1,38 @@
 #!/bin/sh
 # =============================================================================
 # MonitorSetup — Auto-detect connected monitors and distribute desktops
+# Run at startup or on monitor hotplug
 # =============================================================================
 
 set -eu
 
 # Nerd Font desktop icons (10 desktops total)
-DESKTOPS_ICONS_1='1 '
-DESKTOPS_ICONS_2='2 '
-DESKTOPS_ICONS_3='3 '
-DESKTOPS_ICONS_4='4 '
-DESKTOPS_ICONS_5='5 '
-DESKTOPS_ICONS_6='6 '
-DESKTOPS_ICONS_7='7 '
-DESKTOPS_ICONS_8='8 '
-DESKTOPS_ICONS_9='9 '
-DESKTOPS_ICONS_10='10 '
+DESKTOPS_ICONS_1='1 '
+DESKTOPS_ICONS_2='2 󰖟'
+DESKTOPS_ICONS_3='3 󰨞'
+DESKTOPS_ICONS_4='4 󰉋'
+DESKTOPS_ICONS_5='5 󰈟'
+DESKTOPS_ICONS_6='6 '
+DESKTOPS_ICONS_7='7 󰖟'
+DESKTOPS_ICONS_8='8 󰨞'
+DESKTOPS_ICONS_9='9 󰉋'
+DESKTOPS_ICONS_10='10 󰕧'
 
-# Detect connected monitors via xrandr
+# Detect connected monitors via xrandr, sorted by X position (left to right)
 detect_monitors_xrandr() {
-    xrandr --query 2>/dev/null | awk '/ connected/ {print $1}'
+    xrandr --query 2>/dev/null | awk '
+        / connected/ {
+            name=$1
+            x=99999
+            for(i=1;i<=NF;i++) {
+                if($i ~ /\+[0-9]+\+[0-9]+$/) {
+                    split($i, a, "+")
+                    x=a[2]
+                    break
+                }
+            }
+            print x " " name
+        }' | sort -n | awk '{print $2}'
 }
 
 # Fallback: detect via bspc
@@ -49,14 +62,20 @@ main() {
 
     if [ -z "$monitors" ]; then
         echo "MonitorSetup: No monitors detected, using fallback" >&2
-        bspc monitor -d "$DESKTOPS_ICONS_1" "$DESKTOPS_ICONS_2" "$DESKTOPS_ICONS_3" "$DESKTOPS_ICONS_4" "$DESKTOPS_ICONS_5"
+        bspc monitor -d "$DESKTOPS_ICONS_1" "$DESKTOPS_ICONS_2" "$DESKTOPS_ICONS_3" \
+            "$DESKTOPS_ICONS_4" "$DESKTOPS_ICONS_5"
         write_sysvars "default" 1
         return 0
     fi
 
-    # Count monitors and get primary
+    # Count monitors and get primary (prefer monitor at 0,0 position, then explicit primary, then first)
     monitor_count=0
     primary_monitor=""
+    monitor_at_origin=""
+
+    # Find monitor at position 0,0 (typically the main/left monitor)
+    monitor_at_origin=$(xrandr --query 2>/dev/null | awk '/ connected/ && /[0-9]+\+0\+0/ {print $1; exit}')
+
     for m in $monitors; do
         monitor_count=$((monitor_count + 1))
         if [ -z "$primary_monitor" ]; then
@@ -64,10 +83,15 @@ main() {
         fi
     done
 
+    # Prefer monitor at origin (0,0), then explicit primary, then first detected
+    [ -n "$monitor_at_origin" ] && primary_monitor="$monitor_at_origin"
+    explicit_primary=$(xrandr --query 2>/dev/null | awk '/ connected primary/ {print $1; exit}')
+    [ -n "$explicit_primary" ] && primary_monitor="$explicit_primary"
+
     # Export for polybar
     write_sysvars "$primary_monitor" "$monitor_count"
 
-    # Distribute desktops: 5 per monitor using array indexing
+    # Distribute desktops: 5 per monitor
     i=0
     for monitor in $monitors; do
         start=$((i * 5))

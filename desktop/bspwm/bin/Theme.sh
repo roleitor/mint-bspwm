@@ -1,0 +1,111 @@
+#!/bin/sh
+# =============================================================================
+# Theme.sh — Rice loader + module runner + bar launcher
+# =============================================================================
+
+set -eu
+
+# Default rice
+RICE_FILE="${HOME}/.config/bspwm/.rice"
+RICE="${RICE:-catppuccin-mocha}"
+
+# Read current rice from file
+if [ -r "${RICE_FILE}" ]; then
+    RICE=$(cat "${RICE_FILE}")
+fi
+
+# Paths
+RICE_DIR="${HOME}/.config/bspwm/rices/${RICE}"
+THEME_CONFIG="${RICE_DIR}/theme-config.bash"
+MODULE_DIR="${HOME}/.config/bspwm/config/modules"
+
+# Function to wait for process termination
+wait_for_termination() {
+    process_name="$1"
+    while pgrep -f "$process_name" >/dev/null 2>&1; do
+        sleep 0.1
+    done
+}
+
+# Atomic write function
+_write() {
+    target=$1
+    dir=$(dirname "$target")
+    mkdir -p "$dir"
+    tmp=$(mktemp "$dir/.tmp.XXXXXX") || return 1
+    cat >"$tmp" || { rm -f "$tmp"; return 1; }
+    mv -f "$tmp" "$target" || { rm -f "$tmp"; return 1; }
+}
+
+# Main
+main() {
+    # Save current rice
+    _write "${RICE_FILE}" <<EOF
+${RICE}
+EOF
+
+    # Load theme configuration
+    if [ -r "${THEME_CONFIG}" ]; then
+        . "${THEME_CONFIG}"
+    else
+        echo "Theme.sh: Theme config not found: ${THEME_CONFIG}" >&2
+        exit 1
+    fi
+
+    # Kill existing bars and daemons gracefully
+    if pgrep -x polybar >/dev/null 2>&1; then
+        polybar-msg cmd quit >/dev/null 2>&1
+        wait_for_termination polybar
+    fi
+
+    if pgrep -x eww >/dev/null 2>&1; then
+        pkill -f "eww.*bar" >/dev/null 2>&1
+        wait_for_termination "eww.*bar"
+    fi
+
+    if pgrep -x picom >/dev/null 2>&1; then
+        pkill -x picom >/dev/null 2>&1
+        wait_for_termination picom
+    fi
+
+    if pgrep -x dunst >/dev/null 2>&1; then
+        pkill -x dunst >/dev/null 2>&1
+        wait_for_termination dunst
+    fi
+
+    # Run module generators
+    if [ -d "${MODULE_DIR}" ]; then
+        for module in "${MODULE_DIR}"/*.sh; do
+            [ -e "$module" ] || continue
+            . "$module"
+        done
+    fi
+
+    # Apply bspwm config from rice (via 01-bspwm.sh which runs bspc config)
+    # This is handled by the module 01-bspwm.sh
+
+    # Set wallpaper
+    if [ -n "${DEFAULT_WALL:-}" ] && [ -f "${DEFAULT_WALL}" ]; then
+        feh --bg-fill "${DEFAULT_WALL}" &
+    fi
+
+    # Launch polybar (uses single config.ini with per-monitor bars)
+    export MAIN_BAR="${main_bar:-minimal}"
+    "${HOME}/.config/polybar/launch.sh" &
+
+    # Restart picom
+    if command -v picom >/dev/null 2>&1; then
+        picom --config "${HOME}/.config/picom/picom.conf" --daemon &
+    fi
+
+    # Restart dunst
+    if command -v dunst >/dev/null 2>&1; then
+        dunst -config "${HOME}/.config/dunst/dunstrc" &
+    fi
+
+    echo "Theme.sh: Applied rice '${RICE}' with bar '${MAIN_BAR}'"
+}
+
+main "$@"
+
+# =============================================================================

@@ -22,12 +22,14 @@ killall -q polybar 2>/dev/null || true
 while pgrep -u "$UID" -x polybar >/dev/null; do sleep 0.2; done
 
 # Start one bar on each connected X11 monitor.
+# Use config.ini explicitly (polybar defaults to 'config')
 mapfile -t MONITORS < <(polybar --list-monitors | cut -d: -f1)
+CONFIG_FILE="${HOME}/.config/polybar/config.ini"
 if ((${#MONITORS[@]} == 0)); then
-    polybar main &
+    polybar -c "$CONFIG_FILE" main &
 else
     for monitor in "${MONITORS[@]}"; do
-        MONITOR="$monitor" polybar main &
+        MONITOR="$monitor" polybar -c "$CONFIG_FILE" main &
     done
 fi
 

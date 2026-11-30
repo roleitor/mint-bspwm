@@ -1,49 +1,215 @@
-# Applications
+# ============================================================================
+# SXHKD Configuration - Optimized for dual monitor work setup
+# ============================================================================
+
+# --- Applications ------------------------------------------------------------
+
+# Terminal
 super + Return
     kitty
 
+super + shift + Return
+    wezterm
+
+# App launcher
 super + d
     rofi -show drun
 
+super + shift + d
+    rofi -show run
+
+# Window switcher
+super + Tab
+    rofi -show window
+
+# File manager
 super + e
     thunar
 
+# Browser
+super + b
+    firefox
+
+# Power menu
 super + Escape
     ~/.config/rofi/scripts/power-menu.sh
 
-# BSPWM
-super + {1-9}
-    bspc desktop -f '^{1-9}'
+# Screenshot
+Print
+    flameshot gui
 
-super + shift + {1-9}
-    bspc node -d '^{1-9}'
+super + Print
+    flameshot full -c
 
+# --- BSPWM Window Management -------------------------------------------------
+
+# Focus desktop (1-10)
+super + {1-9,0}
+    bspc desktop -f '^{1-9,10}'
+
+# Move node to desktop
+super + shift + {1-9,0}
+    bspc node -d '^{1-9,10}'
+
+# Focus next/prev desktop
+super + bracketleft
+    bspc desktop -f prev.local
+
+super + bracketright
+    bspc desktop -f next.local
+
+# Send to next/prev desktop
+super + shift + bracketleft
+    bspc node -d prev.local --follow
+
+super + shift + bracketright
+    bspc node -d next.local --follow
+
+# Close/kill window
 super + q
     bspc node -c
+
+super + shift + q
+    bspc node -k
+
+# Focus direction
+super + {h,j,k,l}
+    bspc node -f {west,south,north,east}
 
 super + {Left,Down,Up,Right}
     bspc node -f {west,south,north,east}
 
+# Swap direction
+super + shift + {h,j,k,l}
+    bspc node -s {west,south,north,east}
+
 super + shift + {Left,Down,Up,Right}
     bspc node -s {west,south,north,east}
 
+# Resize (vim-like)
+super + alt + {h,j,k,l}
+    bspc node -z {left -20 0,bottom 0 20,top 0 -20,right 20 0}
+
+super + alt + {Left,Down,Up,Right}
+    bspc node -z {left -20 0,bottom 0 20,top 0 -20,right 20 0}
+
+# Toggle states
 super + f
     bspc node -t fullscreen
 
 super + space
-    bspc node -t '~floating'
+    bspc node -t ~floating
 
 super + shift + space
-    bspc node -t '~tiled'
+    bspc node -t ~tiled
 
-super + {comma,period}
-    bspc node -B {backward,forward}
+super + t
+    bspc node -t ~sticky
+
+super + m
+    bspc node -t ~marked
+
+# Presel (split direction)
+super + ctrl + {h,j,k,l}
+    bspc node -p {west,south,north,east}
+
+super + ctrl + {Left,Down,Up,Right}
+    bspc node -p {west,south,north,east}
+
+# Balance / equalize
+super + b
+    bspc node @/ -B
+
+super + shift + b
+    bspc node @/ -E
+
+# Rotate / flip tree
+super + r
+    bspc node @/ -R 90
 
 super + shift + r
+    bspc node @/ -F horizontal
+
+# --- Multi-Monitor -----------------------------------------------------------
+
+# Focus monitor
+super + comma
+    bspc monitor -f prev
+
+super + period
+    bspc monitor -f next
+
+# Move window to monitor (follows)
+super + shift + comma
+    bspc node -m prev --follow
+
+super + shift + period
+    bspc node -m next --follow
+
+# Send to specific monitor
+super + ctrl + {1-3}
+    bspc node -m '^{1-3}' --follow
+
+# --- Scratchpad --------------------------------------------------------------
+
+# Toggle scratchpad terminal
+super + grave
+    kitty --class=scratchpad --title=scratchpad -e tmux new -A -s scratch
+
+super + shift + grave
+    wezterm start --class=scratchpad --title=scratchpad -- tmux new -A -s scratch
+
+# --- System ------------------------------------------------------------------
+
+# Reload configs
+super + ctrl + r
     bspc wm -r
 
 super + alt + r
     pkill -USR1 -x sxhkd
 
-super + shift + p
-    ~/.local/bin/optimize toggle-bg
+# Restart polybar
+super + alt + p
+    ~/.config/polybar/launch.sh
+
+# Toggle gaps
+super + g
+    bspc config window_gap 0; bspc config border_width 0
+
+super + shift + g
+    bspc config window_gap 8; bspc config border_width 2
+
+# Monocle toggle
+super + shift + m
+    bspc desktop -l next
+
+# --- Media / Volume ----------------------------------------------------------
+
+# Volume
+XF86AudioRaiseVolume
+    pactl set-sink-volume @DEFAULT_SINK@ +5%
+
+XF86AudioLowerVolume
+    pactl set-sink-volume @DEFAULT_SINK@ -5%
+
+XF86AudioMute
+    pactl set-sink-mute @DEFAULT_SINK@ toggle
+
+# Brightness
+XF86MonBrightnessUp
+    brightnessctl set +10%
+
+XF86MonBrightnessDown
+    brightnessctl set 10%-
+
+# Media
+XF86AudioPlay
+    playerctl play-pause
+
+XF86AudioNext
+    playerctl next
+
+XF86AudioPrev
+    playerctl previous
+
+# ============================================================================

@@ -1,29 +1,147 @@
 * {
-    bg: #1e1e2e;
-    bg-alt: #313244;
-    fg: #cdd6f4;
-    accent: #cba6f7;
-    selected: #45475a;
+    /* Catppuccin Mocha */
+    bg:         #1e1e2e;
+    bg-alt:     #313244;
+    fg:         #cdd6f4;
+    accent:     #cba6f7;
+    selected:   #45475a;
+    border:     #cba6f7;
+    text-muted: #6c7086;
+    success:    #a6e3a1;
+    warning:    #f9e2af;
+    error:      #f38ba8;
+    info:       #89b4fa;
+
     background-color: @bg;
-    text-color: @fg;
-    border-color: @accent;
+    text-color:       @fg;
+    border-color:     @border;
 }
+
 window {
-    width: 42%;
+    width: 50%;
     border: 2px;
     border-radius: 12px;
-    padding: 18px;
+    padding: 20px;
+    location: center;
+    anchor: center;
+    fullscreen: false;
+    transparency: "real";
+    background-color: @bg;
 }
-mainbox { spacing: 12px; }
+
+mainbox {
+    spacing: 16px;
+    children: [inputbar, listview];
+}
+
 inputbar {
-    padding: 10px;
+    padding: 12px;
     background-color: @bg-alt;
     border-radius: 8px;
-    children: [prompt, entry];
+    children: [prompt, entry, case-indicator];
+    spacing: 8px;
 }
-listview { lines: 8; spacing: 6px; }
-element { padding: 8px; border-radius: 6px; }
+
+prompt {
+    padding: 0 8px;
+    text-color: @accent;
+    font: "JetBrainsMono Nerd Font Bold 11";
+    background-color: @bg;
+    border-radius: 6px;
+}
+
+entry {
+    placeholder: "Search...";
+    placeholder-color: @text-muted;
+    text-color: @fg;
+    font: "JetBrainsMono Nerd Font 11";
+    background-color: @bg;
+    border-radius: 6px;
+}
+
+case-indicator {
+    padding: 0 8px;
+    text-color: @warning;
+    font: "JetBrainsMono Nerd Font 10";
+    background-color: @bg;
+    border-radius: 6px;
+}
+
+listview {
+    lines: 10;
+    spacing: 4px;
+    scrollbar: true;
+    scrollbar-width: 6px;
+    fixed-height: true;
+    cycle: true;
+}
+
+element {
+    padding: 10px 12px;
+    border-radius: 8px;
+    text-color: @fg;
+    background-color: @trans;
+    font: "JetBrainsMono Nerd Font 11";
+}
+
 element selected {
     background-color: @selected;
     text-color: @accent;
+}
+
+element-text {
+    vertical-align: 0.5;
+    horizontal-align: 0;
+}
+
+element-icon {
+    size: 24px;
+    vertical-align: 0.5;
+    horizontal-align: 0;
+    text-color: @info;
+}
+
+element selected element-icon {
+    text-color: @accent;
+}
+
+scrollbar {
+    background-color: @bg-alt;
+    handle-color: @border;
+    handle-width: 6px;
+    border-radius: 3px;
+}
+
+sidebar {
+    width: 200px;
+    padding: 16px;
+    background-color: @bg-alt;
+    border-radius: 8px;
+    spacing: 12px;
+}
+
+sidebar-button {
+    padding: 10px;
+    border-radius: 6px;
+    text-color: @fg;
+    background-color: @bg;
+    font: "JetBrainsMono Nerd Font 10";
+}
+
+sidebar-button selected {
+    background-color: @selected;
+    text-color: @accent;
+}
+
+message {
+    padding: 12px;
+    border-radius: 8px;
+    background-color: @bg-alt;
+    text-color: @text-muted;
+    font: "JetBrainsMono Nerd Font 10";
+}
+
+message-error {
+    background-color: @error;
+    text-color: @bg;
 }

@@ -1,11 +1,24 @@
 configuration {
-    modi: "drun,run,window";
+    modi: "drun,run,window,ssh";
     show-icons: true;
-    display-drun: " Apps ";
-    display-run: " Run ";
-    display-window: " Windows ";
-    drun-display-format: "{name}";
+    icon-theme: "Catppuccin-Mocha";
+    display-drun: " 󰍜 Apps ";
+    display-run: " 󰘳 Run ";
+    display-window: " 󰖲 Windows ";
+    display-ssh: " 󰣀 SSH ";
+    drun-display-format: "{icon}  {name}";
+    window-display-format: "{icon}  {name}  [{workspace}]";
+    run-display-format: "{icon}  {name}";
     matching: "fuzzy";
     sort: true;
+    sort-method: "fzf";
+    case-sensitive: false;
+    sidebar-mode: false;
+    show-match: true;
+    terminal: "kitty";
+    ssh-client: "kitty -e ssh";
+    drun-use-desktop-cache: true;
+    drun-show-actions: true;
+    drun-print-desktop-file: true;
 }
 @theme "~/.config/rofi/catppuccin-mocha.rasi"
