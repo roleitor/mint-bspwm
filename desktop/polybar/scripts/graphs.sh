@@ -58,10 +58,10 @@ render_graph() {
         return
     fi
 
-    # Find max for scaling (use bc for float)
+    # Find max for scaling (use bc for float, suppress stderr)
     local max=1
     for v in "${values[@]}"; do
-        if (( $(echo "$v > $max" | bc -l) )); then
+        if (( $(echo "$v > $max" | bc -l 2>/dev/null) )); then
             max=$v
         fi
     done
@@ -70,11 +70,11 @@ render_graph() {
     local output=""
     for v in "${values[@]}"; do
         local idx=0
-        if (( $(echo "$max > 0" | bc -l) )); then
-            idx=$(echo "($v * ($BLOCK_COUNT - 1)) / $max" | bc -l | cut -d. -f1)
+        if (( $(echo "$max > 0" | bc -l 2>/dev/null) )); then
+            idx=$(echo "($v * ($BLOCK_COUNT - 1)) / $max" | bc -l 2>/dev/null | cut -d. -f1)
             # Clamp idx
-            if (( $(echo "$idx < 0" | bc -l) )); then idx=0; fi
-            if (( $(echo "$idx >= $BLOCK_COUNT" | bc -l) )); then idx=$((BLOCK_COUNT - 1)); fi
+            if (( $(echo "$idx < 0" | bc -l 2>/dev/null) )); then idx=0; fi
+            if (( $(echo "$idx >= $BLOCK_COUNT" | bc -l 2>/dev/null) )); then idx=$((BLOCK_COUNT - 1)); fi
         fi
         output+="%{F${color}}${BLOCKS[$idx]}%{F-}"
     done

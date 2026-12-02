@@ -62,14 +62,16 @@ echo "$read_sectors $write_sectors" > "$PREV_FILE"
 # Disk usage
 usage=$(df / | tail -1 | awk '{print $5}' | sed 's/%//')
 
-# Format output
-if (( $(echo "$read_mb > 10" | bc -l 2>/dev/null || echo 0) )); then
+# Format output (suppress bc stderr)
+read_mb_check=$(echo "$read_mb > 10" | bc -l 2>/dev/null || echo 0)
+if [[ "$read_mb_check" == "1" ]]; then
     read_fmt="%{F${READ_COLOR}}${read_mb} MB/s%{F-}"
 else
     read_fmt="%{F${READ_COLOR}}${read_mb} MB/s%{F-}"
 fi
 
-if (( $(echo "$write_mb > 10" | bc -l 2>/dev/null || echo 0) )); then
+write_mb_check=$(echo "$write_mb > 10" | bc -l 2>/dev/null || echo 0)
+if [[ "$write_mb_check" == "1" ]]; then
     write_fmt="%{F${WRITE_COLOR}}${write_mb} MB/s%{F-}"
 else
     write_fmt="%{F${WRITE_COLOR}}${write_mb} MB/s%{F-}"

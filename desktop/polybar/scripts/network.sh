@@ -39,15 +39,17 @@ tx_mb=$(echo "scale=2; $diff_tx / 1024 / 1024" | bc 2>/dev/null || echo 0)
 
 echo "$rx_bytes $tx_bytes" > "$PREV_FILE"
 
-# Format speeds
-if (( $(echo "$rx_mb >= 1" | bc -l 2>/dev/null || echo 0) )); then
+# Format speeds (suppress bc stderr)
+rx_ge_1=$(echo "$rx_mb >= 1" | bc -l 2>/dev/null || echo 0)
+if [[ "$rx_ge_1" == "1" ]]; then
     rx_fmt="%{F${DOWN_COLOR}}${rx_mb} MB/s%{F-}"
 else
     rx_kb=$(echo "scale=1; $rx_mb * 1024" | bc 2>/dev/null || echo 0)
     rx_fmt="%{F${DOWN_COLOR}}${rx_kb} KB/s%{F-}"
 fi
 
-if (( $(echo "$tx_mb >= 1" | bc -l 2>/dev/null || echo 0) )); then
+tx_ge_1=$(echo "$tx_mb >= 1" | bc -l 2>/dev/null || echo 0)
+if [[ "$tx_ge_1" == "1" ]]; then
     tx_fmt="%{F${UP_COLOR}}${tx_mb} MB/s%{F-}"
 else
     tx_kb=$(echo "scale=1; $tx_mb * 1024" | bc 2>/dev/null || echo 0)
