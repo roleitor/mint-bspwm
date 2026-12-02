@@ -29,8 +29,8 @@ wait_for_termination() {
         sleep 0.1
         timeout=$((timeout - 1))
     done
-    # Force kill if still running
-    pkill -9 -x "$process_name" 2>/dev/null
+    # Force kill if still running (ignore exit code)
+    pkill -9 -x "$process_name" 2>/dev/null || true
 }
 
 # Atomic write function
@@ -62,6 +62,9 @@ EOF
     if pgrep -x polybar >/dev/null 2>&1; then
         polybar-msg cmd quit >/dev/null 2>&1
         wait_for_termination polybar
+    else
+        # Force kill any remaining (ignore exit code)
+        pkill -9 -x polybar 2>/dev/null || true
     fi
 
     if pgrep -x eww >/dev/null 2>&1; then
@@ -72,11 +75,15 @@ EOF
     if pgrep -x picom >/dev/null 2>&1; then
         pkill -x picom >/dev/null 2>&1
         wait_for_termination picom
+    else
+        pkill -9 -x picom 2>/dev/null || true
     fi
 
     if pgrep -x dunst >/dev/null 2>&1; then
         pkill -x dunst >/dev/null 2>&1
         wait_for_termination dunst
+    else
+        pkill -9 -x dunst 2>/dev/null || true
     fi
 
     # Run module generators
