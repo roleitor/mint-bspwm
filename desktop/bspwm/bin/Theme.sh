@@ -3,6 +3,7 @@
 # Theme.sh — Rice loader + module runner + bar launcher
 # =============================================================================
 
+# Note: set -e is disabled for thunar daemon section
 set -eu
 
 # Default rice
@@ -110,16 +111,19 @@ EOF
 
     # Apply GTK theme (dark mode)
     if command -v gsettings >/dev/null 2>&1; then
-        gsettings set org.gnome.desktop.interface gtk-theme "catppuccin-mocha-lavender-standard+default" 2>/dev/null
-        gsettings set org.gnome.desktop.interface icon-theme "Papirus-Dark" 2>/dev/null
-        gsettings set org.gnome.desktop.interface color-scheme "prefer-dark" 2>/dev/null
-        gsettings set org.gnome.desktop.interface cursor-theme "Adwaita" 2>/dev/null
+        gsettings set org.gnome.desktop.interface gtk-theme "catppuccin-mocha-lavender-standard+default" 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface icon-theme "Papirus-Dark" 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface color-scheme "prefer-dark" 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface cursor-theme "Adwaita" 2>/dev/null || true
     fi
 
     # Restart Thunar to pick up theme (non-daemon, quick)
     pkill -x thunar 2>/dev/null
     sleep 0.5
-    GTK_THEME=catppuccin-mocha-lavender-standard+default:dark thunar &>/dev/null &
+    # Run thunar daemon in background - disable set -e temporarily
+    set +e
+    (GTK_THEME=catppuccin-mocha-lavender-standard+default:dark thunar --daemon &>/dev/null &)
+    set -e
 
     echo "Theme.sh: Applied rice '${RICE}' with bar '${MAIN_BAR}'"
 }
