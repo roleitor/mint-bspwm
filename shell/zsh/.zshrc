@@ -53,7 +53,6 @@ zstyle ':completion:*:default' list-colors '${(s.:.)LS_COLORS}'
 source "$HOME/.config/zsh/profile"
 source "$HOME/.config/zsh/aliasrc"
 source "$HOME/.config/zsh/functions.zsh"
-source "$HOME/.config/zsh/keybindings.zsh"
 
 # --- Oh My Zsh ---------------------------------------------------------------
 export ZSH="$HOME/.oh-my-zsh"
@@ -70,6 +69,7 @@ plugins=(
   sudo
   colored-man-pages
   command-not-found
+  zsh-autosuggestions
 )
 
 [[ -f "$ZSH/oh-my-zsh.sh" ]] && source "$ZSH/oh-my-zsh.sh"
@@ -100,6 +100,15 @@ fi
 if [[ -f "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh" ]]; then
   source "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh"
 fi
+
+# --- Load keybindings AFTER plugins (autosuggestions, etc.) ------------------
+source "$HOME/.config/zsh/keybindings.zsh"
+
+# --- Atuin (History sync, encrypted) -----------------------------------------
+command -v atuin >/dev/null && eval "$(atuin init zsh --disable-up-arrow)"
+
+# --- Atuin (History sync, encrypted) -----------------------------------------
+command -v atuin >/dev/null && eval "$(atuin init zsh --disable-up-arrow)"
 
 # --- SDKMAN (Lazy Load) -----------------------------------------------------
 sdk() {

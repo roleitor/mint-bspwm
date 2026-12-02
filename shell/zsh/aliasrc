@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 # =============================================================================
-# Aggressive Aliases — LARBS style: short verbs for common operations
+# Aggressive Aliases — Modern replacements + short verbs for dev workflow
 # =============================================================================
 
 # --- Core: neovim as default editor -----------------------------------------
@@ -14,56 +14,105 @@ alias bc="bc -ql"
 alias rsync="rsync -vrPlu"
 alias mkd="mkdir -pv"
 
-# --- Colorized Output --------------------------------------------------------
-alias ls="eza --icons --group-directories-first 2>/dev/null || command ls -hN --color=auto --group-directories-first"
-alias ll="eza -lah --icons --group-directories-first 2>/dev/null || command ls -lah --color=auto --group-directories-first"
-alias la="eza -a --icons --group-directories-first 2>/dev/null || command ls -A --color=auto --group-directories-first"
-alias lt="eza -T --icons --group-directories-first 2>/dev/null || command ls"
-alias grep="grep --color=auto"
-alias diff="diff --color=auto"
-alias ip="ip -color=auto"
-alias cat="batcat --paging=never 2>/dev/null || bat --paging=never 2>/dev/null || command cat"
+# --- Modern Replacements (install: eza, bat, fd, rg, dust, procs, btop, delta, tldr) ---
+alias ls="eza --icons --group-directories-first"
+alias ll="eza -lah --icons --group-directories-first --git"
+alias la="eza -a --icons --group-directories-first"
+alias lt="eza -T --icons --group-directories-first -L 3"
+alias tree="eza -T --icons --group-directories-first"
+alias cat="bat --paging=never"
+alias grep="rg"
+alias find="fd"
+alias du="dust"
+alias ps="procs"
+alias top="btop"
+alias diff="delta"
+alias man="tldr"
 
 # --- Short Verbs -------------------------------------------------------------
 alias e="$EDITOR"
 alias v="$EDITOR"
 alias g="git"
+
+# --- Git Enhanced ---
 alias gst="git status -sb"
-alias gl="git log --oneline --graph --decorate -15"
+alias gl="git log --oneline --graph --decorate -20"
+alias gds="git diff --stat"
+alias gd="git diff --no-ext-diff | delta"
 alias gco="git checkout"
 alias gcob="git checkout -b"
-alias ga="git add"
-alias gc="git commit"
-alias gp="git push"
-alias glp="git pull"
+alias gbr="git branch -v"
+alias gbd="git branch -d"
+alias gf="git fetch --prune"
+alias gpl="git pull"
+alias gps="git push"
+alias grh="git reset --hard"
+alias grs="git restore --staged"
+alias grm="git restore"
+alias glog="git log --oneline --graph --all --decorate"
 alias lg="lazygit"
 
-# --- Docker ------------------------------------------------------------------
-alias dps="docker ps"
-alias dpsa="docker ps -a"
-alias dcu="docker compose up -d"
-alias dcd="docker compose down"
-alias dcr="docker compose restart"
-alias dcl="docker compose logs -f"
-
-# --- Kubernetes --------------------------------------------------------------
+# --- Docker/K8s ---
+alias d="docker"
+alias dc="docker compose"
+alias dps="docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'"
+alias dlogs="docker logs -f"
+alias dexec="docker exec -it"
 alias k="kubectl"
-alias kns="kubectl config set-context --current --namespace"
-alias kctx="kubectl config set-context --current --cluster"
-alias kpo="kubectl get pods"
-alias ksvc="kubectl get svc"
+alias kgp="kubectl get pods -o wide"
+alias kgs="kubectl get svc -o wide"
+alias kgd="kubectl get deploy -o wide"
+alias kctx="kubectx"
+alias kns="kubens"
 
-# --- System ------------------------------------------------------------------
-alias sdn="shutdown -h now"
-alias rb="reboot"
+# --- Development ---
+alias nv="nvim"
+alias vz="nvim ~/.zshrc"
+alias vk="nvim ~/.config/kitty/kitty.conf"
+alias vb="nvim ~/.config/bspwm/bspwmrc"
+alias vt="nvim ~/.config/tmux/tmux.conf"
+
+# --- Cargo/Rust ---
+alias cb="cargo build"
+alias cr="cargo run"
+alias ct="cargo test"
+alias cc="cargo check"
+alias ccl="cargo clippy"
+alias cdoc="cargo doc --open"
+
+# --- Node/JS ---
+alias ni="npm install"
+alias nr="npm run"
+alias nd="npm run dev"
+alias nb="npm run build"
+alias nt="npm test"
+alias nl="npm run lint"
+alias nf="npm run format"
+alias y="yarn"
+alias pn="pnpm"
+
+# --- Python ---
+alias py="python3"
+alias pip="pip3"
+alias venv="python3 -m venv .venv && source .venv/bin/activate"
+alias act="source .venv/bin/activate"
+alias dact="deactivate"
+
+# --- Search/Find ---
+alias fzf="fzf --height 50% --layout=reverse --border --preview 'bat --color=always {}'"
+alias ff="fd --type f | fzf --preview 'bat --color=always {}' | xargs -r nvim"
+alias fd="cd ~ && fd --type d | fzf --preview 'eza -T --icons {}' | xargs -r cd"
+alias rg="rg --hidden --glob '!.git'"
+
+# --- System ---
 alias ports="ss -tulanp"
-alias vp="sudo $EDITOR /etc/hosts"
+alias listening="ss -tlnp"
+alias myip="curl -s ifconfig.me && echo"
+alias weather="curl -s wttr.in?format=3"
 alias df="df -h"
-alias du="du -h"
 alias free="free -h"
-alias psg="ps aux | grep -v grep | grep -i"
 
-# --- Navigation --------------------------------------------------------------
+# --- Navigation ---
 alias ..="cd .."
 alias ...="cd ../.."
 alias ....="cd ../../.."
@@ -73,7 +122,6 @@ alias -- -="cd -"
 # --- Zoxide / FZF ------------------------------------------------------------
 alias z="zoxide"
 alias zi="zoxide query -i"
-alias fzf="fzf --height 40% --layout=reverse --border"
 
 # --- Package Management (APT) ------------------------------------------------
 alias aptup="sudo apt update && sudo apt upgrade"
@@ -89,16 +137,25 @@ alias now='date +"%T"'
 alias nowdate='date +"%d-%m-%Y"'
 
 # --- Quick Edit Configs ------------------------------------------------------
-alias ezsh="$EDITOR ~/.zshrc"
-alias ekitty="$EDITOR ~/.config/kitty/kitty.conf"
-alias ebspwm="$EDITOR ~/.config/bspwm/bspwmrc"
-alias esxhkd="$EDITOR ~/.config/sxhkd/sxhkdrc"
-alias epolybar="$EDITOR ~/.config/polybar/config.ini"
-alias erofi="$EDITOR ~/.config/rofi/config.rasi"
-alias epicom="$EDITOR ~/.config/picom/picom.conf"
+alias ezsh="nvim ~/.zshrc"
+alias ekitty="nvim ~/.config/kitty/kitty.conf"
+alias ebspwm="nvim ~/.config/bspwm/bspwmrc"
+alias esxhkd="nvim ~/.config/sxhkd/sxhkdrc"
+alias epolybar="nvim ~/.config/polybar/config.ini"
+alias erofi="nvim ~/.config/rofi/config.rasi"
+alias ealiases="nvim ~/.config/zsh/aliasrc"
+alias efuncs="nvim ~/.config/zsh/functions.zsh"
+alias ekeys="nvim ~/.config/zsh/keybindings.zsh"
 
 # --- Reload Shell ------------------------------------------------------------
 alias reload="exec zsh"
 alias src="source ~/.zshrc"
+
+# --- Git Shortcuts -----------------------------------------------------------
+gac() { git add -A && git commit -m "$1"; }
+gacp() { git add -A && git commit -m "$1" && git push; }
+gundo() { git reset --soft HEAD~1; }
+gamend() { git commit --amend --no-edit; }
+gclean() { git branch --merged | grep -v '\*' | xargs -n 1 git branch -d; }
 
 # =============================================================================

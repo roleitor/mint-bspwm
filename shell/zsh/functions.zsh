@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 # =============================================================================
-# Productivity Functions — terminal workflow helpers
+# Productivity Functions — terminal workflow helpers for developers
 # =============================================================================
 
 # Unalias grep/psg to avoid 'defining function based on alias' error
@@ -62,7 +62,7 @@ zle -N fzf-kill
 wttr() { curl -s "wttr.in/${1:-}?format=3"; }
 
 # --- IP Info -----------------------------------------------------------------
-myip() { curl -s ifconfig.me; echo; }
+myip_f() { curl -s ifconfig.me; echo; }
 
 # --- Port Check --------------------------------------------------------------
 port() { ss -tulanp | command grep ":$1"; }
@@ -87,5 +87,60 @@ klogs() { kubectl logs -f "$1" "${2:---all-containers}"; }
 # --- Systemd -----------------------------------------------------------------
 sysr() { systemctl --user "$@"; }
 sysrs() { sudo systemctl "$@"; }
+
+# =============================================================================
+# ADVANCED DEV FUNCTIONS
+# =============================================================================
+
+# --- Project Management ------------------------------------------------------
+proj() {
+  local dir
+  dir=$(find ~/Projects ~/Dev ~/Code -maxdepth 2 -type d 2>/dev/null | fzf --height 50% --reverse --border --prompt='Project: ') && cd "$dir"
+}
+
+# --- Docker Functions ---
+dsh() { docker exec -it "$1" "${2:-/bin/bash}"; }
+dip() { docker inspect "$1" | jq -r '.[0].NetworkSettings.IPAddress'; }
+dclean() { docker system prune -af --volumes; docker image prune -af; }
+dlogsf() { docker logs -f "$1" --tail 100; }
+
+# --- K8s Functions ---
+kexec() { kubectl exec -it "$1" -- "${2:-/bin/bash}"; }
+klogs() { kubectl logs -f "$1" --all-containers --tail=100; }
+kport() { kubectl port-forward "$1" "$2"; }
+kctxs() { kubectl config get-contexts -o name | fzf --height 30% --reverse | xargs kubectl config use-context; }
+knss() { kubectl get ns -o name | sed 's/namespace\///' | fzf --height 30% --reverse | xargs kubectl config set-context --current --namespace; }
+
+# --- Git Functions ---
+gpr() { gh pr create --web; }
+gprc() { gh pr checkout "$(gh pr list --json number,title --jq '.[] | "\(.number)\t\(.title)"' | fzf --height 30% --reverse | cut -f1)"; }
+gcoi() { git checkout "$(git branch -a | fzf --height 40% --reverse | sed 's/^[* ]*//' | sed 's/remotes\/origin\///')"; }
+gtag() { git tag -a "v$1" -m "Release v$1" && git push origin "v$1"; }
+gstats() { git log --author="$(git config user.name)" --pretty=tformat: --numstat | awk '{add+=$1; subs+=$2; loc+=$1-$2} END {printf "Added: %s, Removed: %s, Net: %s\n", add, subs, loc}'; }
+
+# --- Cargo/Rust ---
+crun() { cargo run -- "$@"; }
+ctest() { cargo test -- "$@" 2>&1 | head -100; }
+cwatch() { cargo watch -x "run" -x "test"; }
+
+# --- Search/Edit ---
+fe() { fd --type f --hidden --exclude .git | fzf --height 50% --reverse --preview 'bat --color=always {}' | xargs -r nvim; }
+fre() { rg --files --hidden --glob '!.git' | fzf --height 50% --reverse --preview 'bat --color=always {}' | xargs -r nvim; }
+
+# --- Directory ---
+cdf() { cd "$(fd --type d --hidden --exclude .git | fzf --height 40% --reverse --preview 'eza -T --icons -L 2 {}')"; }
+
+# --- Process ---
+fport() { ss -tulanp | fzf --height 40% --reverse --header='[port:process]'; }
+
+# --- Utils ---
+cheat() { curl -s "cheat.sh/$1"; }
+tldrf() { tldr "$1" 2>/dev/null || curl -s "cheat.sh/$1"; }
+
+# --- Benchmark ---
+bench() { hyperfine --warmup 3 "$@"; }
+
+# --- Code Stats ---
+cstats() { tokei "$@" | head -30; }
 
 # =============================================================================

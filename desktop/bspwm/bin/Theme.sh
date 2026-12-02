@@ -22,9 +22,14 @@ MODULE_DIR="${HOME}/.config/bspwm/config/modules"
 # Function to wait for process termination
 wait_for_termination() {
     process_name="$1"
-    while pgrep -f "$process_name" >/dev/null 2>&1; do
+    # Use pgrep -x for exact match, avoid matching ourselves
+    timeout=10
+    while [ $timeout -gt 0 ] && pgrep -x "$process_name" >/dev/null 2>&1; do
         sleep 0.1
+        timeout=$((timeout - 1))
     done
+    # Force kill if still running
+    pkill -9 -x "$process_name" 2>/dev/null
 }
 
 # Atomic write function
@@ -102,6 +107,19 @@ EOF
     if command -v dunst >/dev/null 2>&1; then
         dunst -config "${HOME}/.config/dunst/dunstrc" &
     fi
+
+    # Apply GTK theme (dark mode)
+    if command -v gsettings >/dev/null 2>&1; then
+        gsettings set org.gnome.desktop.interface gtk-theme "catppuccin-mocha-lavender-standard+default" 2>/dev/null
+        gsettings set org.gnome.desktop.interface icon-theme "Papirus-Dark" 2>/dev/null
+        gsettings set org.gnome.desktop.interface color-scheme "prefer-dark" 2>/dev/null
+        gsettings set org.gnome.desktop.interface cursor-theme "Adwaita" 2>/dev/null
+    fi
+
+    # Restart Thunar to pick up theme (non-daemon, quick)
+    pkill -x thunar 2>/dev/null
+    sleep 0.5
+    GTK_THEME=catppuccin-mocha-lavender-standard+default:dark thunar &>/dev/null &
 
     echo "Theme.sh: Applied rice '${RICE}' with bar '${MAIN_BAR}'"
 }

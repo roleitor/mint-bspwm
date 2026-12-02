@@ -102,3 +102,38 @@ bindkey '^[[H' beginning-of-line
 bindkey '^[[F' end-of-line
 
 # =============================================================================
+# ADDITIONAL DEV BINDINGS
+# =============================================================================
+
+# Ctrl+p: project switcher
+bindkey '^p' fzf-cd
+
+# Ctrl+]: insert last command's output
+insert-last-command-output() {
+  zle vi-cmd-mode
+  zle .push-line
+  BUFFER="$(fc -ln -1)"
+  CURSOR=$#BUFFER
+  zle .accept-line
+}
+zle -N insert-last-command-output
+bindkey '^]' insert-last-command-output
+
+# Alt+.: insert last arg
+bindkey '^[.' insert-last-word
+
+# Quick directory stack
+bindkey '^u' push-line-or-edit
+
+# Accept autosuggestion with Ctrl+Space (requires zsh-autosuggestions)
+bindkey '^ ' autosuggest-accept 2>/dev/null || true
+
+# Expand alias with Ctrl+Alt+e
+expand-alias() { zle _expand_alias; zle self-insert; }
+zle -N expand-alias
+bindkey '^[e' expand-alias
+
+# Git shortcuts
+bindkey '^g^l' fzf-git-log
+
+# =============================================================================

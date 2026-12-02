@@ -33,4 +33,10 @@ export LESS="-R -F -X"
 export LANG="en_US.UTF-8"
 export LC_ALL="en_US.UTF-8"
 
+# --- GTK Theme (Dark Mode) ---------------------------------------------------
+export GTK_THEME="catppuccin-mocha-lavender-standard+default:dark"
+export GTK2_RC_FILES="$HOME/.gtkrc-2.0"
+export QT_QPA_PLATFORMTHEME="gtk3"
+export QT_STYLE_OVERRIDE="gtk3"
+
 # =============================================================================
