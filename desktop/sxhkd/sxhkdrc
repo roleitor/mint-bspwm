@@ -30,13 +30,40 @@ super + e
 super + b
     firefox
 
+# Rofi Applets
+super + w
+    ~/.config/rofi/applets/wifi.sh
+
+super + shift + w
+    ~/.config/rofi/applets/bluetooth.sh
+
+super + p
+    ~/.config/rofi/applets/power-menu.sh
+
+super + c
+    ~/.config/rofi/applets/clipboard.sh
+
+super + shift + s
+    ~/.config/rofi/applets/screenshot.sh
+
+# Theme & Bar selectors
+super + shift + t
+    ~/.config/zsh/scripts/theme-selector.sh rofi
+
+super + shift + b
+    ~/.config/polybar/scripts/bar-selector.sh rofi
+
+# Wallpaper engine
+super + alt + w
+    ~/.config/bspwm/scripts/wallpaper-engine.sh rofi
+
 # Power menu
 super + Escape
-    ~/.config/rofi/scripts/power-menu.sh
+    ~/.config/rofi/applets/power-menu.sh
 
 # Screenshot
 Print
-    flameshot gui
+    ~/.config/rofi/applets/screenshot.sh
 
 super + Print
     flameshot full -c
@@ -154,10 +181,23 @@ super + ctrl + {1-3}
 
 # Toggle scratchpad terminal
 super + grave
-    kitty --class=scratchpad --title=scratchpad -e tmux new -A -s scratch
+    ~/.config/bspwm/scripts/scratchpad.sh terminal
 
+# Toggle scratchpad editor (nvim)
 super + shift + grave
-    wezterm start --class=scratchpad --title=scratchpad -- tmux new -A -s scratch
+    ~/.config/bspwm/scripts/scratchpad.sh editor
+
+# Scratchpad calculator
+super + alt + grave
+    ~/.config/bspwm/scripts/scratchpad.sh calc
+
+# Scratchpad notes
+super + ctrl + grave
+    ~/.config/bspwm/scripts/scratchpad.sh notes
+
+# Scratchpad music
+super + ctrl + shift + grave
+    ~/.config/bspwm/scripts/scratchpad.sh music
 
 # --- System ------------------------------------------------------------------
 

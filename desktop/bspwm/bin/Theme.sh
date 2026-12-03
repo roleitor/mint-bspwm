@@ -97,8 +97,11 @@ EOF
     # Apply bspwm config from rice (via 01-bspwm.sh which runs bspc config)
     # This is handled by the module 01-bspwm.sh
 
-    # Set wallpaper
-    if [ -n "${DEFAULT_WALL:-}" ] && [ -f "${DEFAULT_WALL}" ]; then
+    # Set wallpaper using wallpaper engine
+    export RICE="${RICE}"
+    if command -v "${HOME}/.config/bspwm/scripts/wallpaper-engine.sh" >/dev/null 2>&1; then
+        "${HOME}/.config/bspwm/scripts/wallpaper-engine.sh" &
+    elif [ -n "${DEFAULT_WALL:-}" ] && [ -f "${DEFAULT_WALL}" ]; then
         feh --bg-fill "${DEFAULT_WALL}" &
     fi
 
